@@ -1,0 +1,72 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: inference-and-overlay-api
+  namespace: mxr
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: inference-and-overlay-api
+  template:
+      metadata:
+        labels:
+          app: inference-and-overlay-api
+      spec:
+        containers:
+        - name: inference-api
+          image: inference-api:latest
+          imagePullPolicy: Never
+          ports:
+          - containerPort: 8080
+          env:
+          - name: THRESHOLD
+            value: "0.6" # Example threshold for overlay decision
+          - name: CLIENT_TIMEOUT
+            value: "10.0" # HTTP client timeout in seconds
+          - name: HTTP_RETRIES
+            value: "2" # Number of retries for HTTP requests
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: 8080
+            initialDelaySeconds: 30
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 8080
+            initialDelaySeconds: 30
+            periodSeconds: 10
+          resources:
+            requests:
+              memory: "1Gi"
+              cpu: "1"
+            limits:
+              memory: "2Gi"
+              cpu: "2"
+        - name: overlay-api
+          image: overlay-api:latest
+          imagePullPolicy: Never
+          ports:
+          - containerPort: 7070
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: 7070
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 7070
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          resources:
+            requests:
+              memory: "256Mi"
+              cpu: "250m"
+            limits:
+              memory: "512Mi"
+              cpu: "500m"
+          

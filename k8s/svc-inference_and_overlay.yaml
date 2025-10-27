@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: inference-and-overlay-svc
+  namespace: mxr
+spec:
+  selector: 
+    app: inference-and-overlay-api
+  ports:
+    - name: inference
+      port: 8080
+      targetPort: 8080
+    - name: overlay
+      port: 7070
+      targetPort: 7070
+  type: ClusterIP
